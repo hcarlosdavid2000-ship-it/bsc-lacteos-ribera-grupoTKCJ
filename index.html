@@ -628,7 +628,7 @@
 <!-- TENDENCIAS -->
 <div id="page-tendencias" class="page">
   <div class="section-title">Tendencias</div>
-  <div class="section-sub">Seguimiento mensual de indicadores por perspectiva</div>
+  <div class="section-sub">Comparación de los indicadores por perspectiva: 2024 vs 2026</div>
   <div id="tend-fin-section">
     <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--fin);margin:20px 0 12px;">Perspectiva Financiera</div>
     <div class="tendencias-grid" id="tend-fin-grid"></div>
@@ -663,6 +663,7 @@
 <div class="save-bar">
   <div class="save-status" id="save-status">Sin cambios guardados</div>
   <div style="display:flex;gap:10px;">
+    <button class="btn" style="background:transparent;border:1px solid var(--border);color:var(--text-muted)" onclick="resetToDefault()">↺ Cargar datos Lácteos Ribera</button>
     <button class="btn" style="background:transparent;border:1px solid var(--border);color:var(--text-muted)" onclick="exportData()">⬇ Exportar JSON</button>
     <button class="btn" style="background:transparent;border:1px solid var(--border);color:var(--text-muted)" onclick="document.getElementById('import-input').click()">⬆ Importar JSON</button>
     <button class="btn btn-primary" onclick="manualSave()">💾 Guardar</button>
@@ -674,6 +675,526 @@
 // ────────────────────────────────────────────
 // DATA MODEL
 // ────────────────────────────────────────────
+// Datos de Lácteos Ribera incluidos en el código: cualquiera que abra el link los ve.
+// Si cambias estos datos, sube también DATA_VERSION para que los navegadores los actualicen.
+const DATA_VERSION = '2026-12-05-final';
+const DEFAULT_DATA = {
+  "org": {
+    "name": "Lácteos Ribera Caribe S.A.S.",
+    "year": "2027"
+  },
+  "mision": "Alimentar a la familia caribeña con lácteos frescos y nutritivos a un precio justo, comprando la leche a ganaderos de la región y entregándola con calidad liberada por laboratorio y cadena de frío íntegra a tiendas de barrio, supermercados e instituciones, para generar valor sostenible a socios, trabajadores y proveedores.",
+  "vision": "En 2030, Lácteos Ribera Caribe será la marca láctea preferida del Caribe colombiano, con presencia en Atlántico, Bolívar y Magdalena, reconocida por la frescura de sus productos, la calidad de su línea saludable «Ribera Natural» y una rentabilidad sostenida (margen neto superior a 4 %).\n\nValores: honestidad, frescura, respeto por el ganadero, cercanía con el tendero y trabajo en equipo.",
+  "metas": [
+    {
+      "desc": "Recuperar en 2027 un margen neto ≥ 4 % de los ingresos operacionales y una rentabilidad del patrimonio ≥ 10 % (hoy 1,2 % y 3,3 %).",
+      "ind": "Margen neto",
+      "val": "",
+      "plazo": "2027",
+      "resp": "Jefe Adm y financiero"
+    },
+    {
+      "desc": "Entregar el 95 % de los pedidos completos y a tiempo y retener al menos el 90 % de los clientes en 2027 (hoy 81 % y 79 %).",
+      "ind": "Pedidos entregados completos y a tiempo (OTIF) y retención de clientes",
+      "val": "",
+      "plazo": "2027",
+      "resp": "Coordinador logístico y jefe comercial"
+    },
+    {
+      "desc": "Llevar la línea premium «Ribera Natural» al 15 % de las ventas brutas en 2027 (hoy 9 %) y abrir Bolívar y Magdalena hacia 2030.",
+      "ind": "Participación de la línea premium en ventas brutas",
+      "val": "",
+      "plazo": "2030",
+      "resp": "Gerente general y jefe comercial"
+    },
+    {
+      "desc": "Reducir la merma de leche a 2,5 %, subir el OEE a 75 % y certificar en BPM al 100 % de los operarios (hoy 4,3 %, 58 % y 38 %).",
+      "ind": "Merma de leche en proceso (menos es mejor). Operarios con curso de BPM vigente.",
+      "val": "",
+      "plazo": "2027",
+      "resp": "Jefe de producción y calidad"
+    }
+  ],
+  "politicas": [
+    {
+      "desc": "Calidad e inocuidad: ningún producto sale de la planta sin la liberación del laboratorio de calidad; se garantiza la trazabilidad de lotes y la cadena de frío hasta el punto de entrega.",
+      "ind": "Procesos internos/Calidad",
+      "val": "2027",
+      "plazo": "Jefe de calidad",
+      "resp": "Activa"
+    },
+    {
+      "desc": "Ganaderos y precio justo: se paga la leche cada 15 días, sin excepción, y los precios se mantienen por debajo de los de las marcas nacionales.",
+      "ind": "Financiera/comercial",
+      "val": "2027",
+      "plazo": "Jefe administrativo y comercial",
+      "resp": "Activa"
+    },
+    {
+      "desc": "Crédito y cartera: plazo máximo de 15 días a tiendas, 60 días a supermercados y 90 días a clientes institucionales.",
+      "ind": "Financiera/ Comercial",
+      "val": "2027",
+      "plazo": "Jefe administrativo y financiero",
+      "resp": "Activa"
+    },
+    {
+      "desc": "Personas y ambiente: no se despide personal para reducir costos, se reubica y capacita; los vertimientos se reducen cada año, como lo pide la autoridad ambiental.",
+      "ind": "Aprendizaje / Procesos internos",
+      "val": "2027",
+      "plazo": "Coordinador de TH y jefe de producción",
+      "resp": "Activa"
+    }
+  ],
+  "objetivos": [
+    {
+      "pers": "",
+      "gral": "",
+      "est": "Recuperar la rentabilidad de Lácteos Ribera Caribe en 2027 (margen neto ≥ 4 % y ROE ≥ 10 %) ordenando costos, devoluciones y procesos, fidelizando al cliente y fortaleciendo a las personas, sin perder leche fresca, precio justo ni la confianza del tendero.",
+      "meta": "",
+      "ind": "Margen neto operacional (%) y Rentabilidad del patrimonio (ROE)",
+      "resp": "Gerente general"
+    },
+    {
+      "pers": "fin",
+      "gral": "Recuperar la rentabilidad de Lácteos Ribera Caribe en 2027, elevando el margen neto a 4 % y la rentabilidad del patrimonio a 10 %, al reducir el costo por unidad y las devoluciones sin sacrificar el precio justo ni la frescura.",
+      "est": "Recuperar margen neto de utilidad, reducir costo por unidad, devoluciones, rebajas y descuentos.",
+      "meta": "Margen neto >= 4,0 %, costo unitario <= $1.750 y devoluciones < 4,0 %",
+      "ind": "Margen neto operacional (%), Costo unitario ($/unidad) y % Devoluciones sobre ventas brutas",
+      "resp": "Jefe adm y financiera"
+    },
+    {
+      "pers": "cli",
+      "gral": "Recuperar la confianza del tendero y de los demás clientes: retenerlos, cumplir con pedidos completos y a tiempo y crecer en la línea premium «Ribera Natural» y en nuevos mercados de Bolívar y Magdalena.",
+      "est": "Retener clientes, entregar pedidos completos y a tiempo, y ampliar la línea premium.",
+      "meta": "Retención >= 90 %, OTIF >= 95 % y línea premium >= 15 % de ventas brutas",
+      "ind": "% Retención de clientes, % Pedidos entregados completos y a tiempo (OTIF) y % Participación línea premium",
+      "resp": "Jefe comercial y coordinador logistico"
+    },
+    {
+      "pers": "int",
+      "gral": "Ordenar la operación de la planta para producir con menos leche perdida, mayor eficiencia de la línea de envasado y cadena de frío íntegra hasta el cliente, alineando producción, calidad y logística.",
+      "est": "Reducir perdida de leche, aumentar eficiencia en línea de envasado y garantizar cadena de frío.",
+      "meta": "Merma de leche <= 2,5 %, OEE >= 75 % y máximo 10 rupturas de cadena de frío",
+      "ind": "% Merma de leche en proceso, OEE línea de envasado (%) y Rupturas de cadena de frío en ruta (#)",
+      "resp": "Jefe de producción"
+    },
+    {
+      "pers": "apr",
+      "gral": "Construir las capacidades de personas y tecnología que sostienen la mejora: operarios certificados en BPM, preventistas digitalizados y menor rotación, con un clima laboral que retenga el talento.",
+      "est": "Formalización de operarios con BPM, digitalizar pedidos y disminuir rotación de personal.",
+      "meta": "100 % operarios con BPM vigente, 100 % preventistas en app móvil y rotación <= 15 %",
+      "ind": "% Operarios con BPM vigente, % Preventistas en app móvil y % Rotación de personal",
+      "resp": "Coordinador de RH y jefe de calidad"
+    }
+  ],
+  "cuadro": {
+    "fin_peso": 35,
+    "cli_peso": 30,
+    "int_peso": 20,
+    "apr_peso": 15
+  },
+  "perspectivas": {
+    "fin": {
+      "objGral": "Recuperar la rentabilidad de Lácteos Ribera Caribe en 2027, elevando el margen neto a 4 % y la rentabilidad del patrimonio a 10 %, al reducir el costo por unidad y las devoluciones sin sacrificar el precio justo ni la frescura.",
+      "inds": [
+        {
+          "obj": "Recuperar el margen neto de utilidad",
+          "meta": "Margen neto ≥ 4 % en 2027",
+          "nombre": "Utilidad neta / Ingresos operacionales",
+          "ideal": "4",
+          "actual": "1.1942",
+          "peso": "40",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": false
+        },
+        {
+          "obj": "Reducir el costo por unidad",
+          "meta": "Costo por unidad ≤ $1.750 en 2027",
+          "nombre": "Costo de ventas / Unidades vendidas",
+          "ideal": "1750",
+          "actual": "1853.582555",
+          "peso": "35",
+          "rbue": "100",
+          "rreg": "95",
+          "res": "",
+          "menos": true
+        },
+        {
+          "obj": "Reducir devoluciones, rebajas y descuentos",
+          "meta": "Devoluciones < 4 % de las ventas brutas en 2027",
+          "nombre": "Devoluciones y descuentos / Ventas brutas",
+          "ideal": "4",
+          "actual": "7.9",
+          "peso": "25",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": true
+        }
+      ]
+    },
+    "cli": {
+      "objGral": "Recuperar la confianza del tendero y de los demás clientes: retenerlos, cumplir con pedidos completos y a tiempo y crecer en la línea premium «Ribera Natural» y en nuevos mercados de Bolívar y Magdalena.",
+      "inds": [
+        {
+          "obj": "Fidelizar y retener a los clientes",
+          "meta": "Retener al menos el 90 % de los clientes en 2027",
+          "nombre": "Clientes retenidos / Clientes al inicio del año",
+          "ideal": "90",
+          "actual": "78.9806",
+          "peso": "30",
+          "rbue": "100",
+          "rreg": "95",
+          "res": "",
+          "menos": false
+        },
+        {
+          "obj": "Cumplir con el servicio prometido",
+          "meta": "95 % de pedidos completos y a tiempo en 2027",
+          "nombre": "Pedidos completos y a tiempo / Pedidos despachados",
+          "ideal": "95",
+          "actual": "81",
+          "peso": "30",
+          "rbue": "100",
+          "rreg": "95",
+          "res": "",
+          "menos": false
+        },
+        {
+          "obj": "Ampliar la mezcla hacia la línea premium",
+          "meta": "Línea premium = 15 % de las ventas brutas en 2027",
+          "nombre": "Ventas línea premium / Ventas brutas",
+          "ideal": "15",
+          "actual": "9",
+          "peso": "40",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": false
+        }
+      ]
+    },
+    "int": {
+      "objGral": "Ordenar la operación de la planta para producir con menos leche perdida, mayor eficiencia de la línea de envasado y cadena de frío íntegra hasta el cliente, alineando producción, calidad y logística.",
+      "inds": [
+        {
+          "obj": "Reducir las pérdidas de leche en proceso",
+          "meta": "Merma ≤ 2,5 % de la leche recibida en 2027",
+          "nombre": "Litros perdidos / Litros recibidos",
+          "ideal": "2.5",
+          "actual": "4.3",
+          "peso": "40",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": true
+        },
+        {
+          "obj": "Aumentar la eficiencia de la línea de envasado",
+          "meta": "OEE ≥ 75 % en 2027",
+          "nombre": "Disponibilidad × Rendimiento × Calidad",
+          "ideal": "75",
+          "actual": "58",
+          "peso": "35",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": false
+        },
+        {
+          "obj": "Garantizar la cadena de frío hasta el cliente",
+          "meta": "≤ 10 rupturas de cadena de frío al año en 2027",
+          "nombre": "N.º de rupturas de cadena de frío al año",
+          "ideal": "10",
+          "actual": "41",
+          "peso": "25",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": true
+        }
+      ]
+    },
+    "apr": {
+      "objGral": "Construir las capacidades de personas y tecnología que sostienen la mejora: operarios certificados en BPM, preventistas digitalizados y menor rotación, con un clima laboral que retenga el talento.",
+      "inds": [
+        {
+          "obj": "Formar y certificar al personal operativo",
+          "meta": "100 % de los operarios con BPM vigente en 2027",
+          "nombre": "Operarios con BPM vigente / Total operarios",
+          "ideal": "100",
+          "actual": "38",
+          "peso": "40",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": false
+        },
+        {
+          "obj": "Digitalizar la toma de pedidos y la información comercial",
+          "meta": "100 % de preventistas en aplicación móvil en 2027",
+          "nombre": "Preventistas en app / Total preventistas",
+          "ideal": "100",
+          "actual": "0",
+          "peso": "25",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": false
+        },
+        {
+          "obj": "Retener y motivar al talento humano",
+          "meta": "Rotación de personal ≤ 15 % en 2027",
+          "nombre": "Retiros del año / Trabajadores promedio",
+          "ideal": "15",
+          "actual": "28.866",
+          "peso": "35",
+          "rbue": "100",
+          "rreg": "79",
+          "res": "",
+          "menos": true
+        }
+      ]
+    }
+  },
+  "tendencias": [
+    {
+      "pers": "fin",
+      "nombre": "Margen neto",
+      "v2024": "5.263",
+      "v2026": "1.1942"
+    },
+    {
+      "pers": "fin",
+      "nombre": "Costo por unidad ($) (menos es mejor)",
+      "v2024": "1601.2821",
+      "v2026": "1853.5826"
+    },
+    {
+      "pers": "fin",
+      "nombre": "Devoluciones / ventas brutas (menos es mejor)",
+      "v2024": "4.2",
+      "v2026": "7.9"
+    },
+    {
+      "pers": "cli",
+      "nombre": "Retención de clientes",
+      "v2024": "90.9845",
+      "v2026": "78.9806"
+    },
+    {
+      "pers": "cli",
+      "nombre": "Pedidos completos y a tiempo",
+      "v2024": "92",
+      "v2026": "81"
+    },
+    {
+      "pers": "cli",
+      "nombre": "Línea premium / ventas brutas",
+      "v2024": "4",
+      "v2026": "9"
+    },
+    {
+      "pers": "int",
+      "nombre": "Merma de leche (menos es mejor)",
+      "v2024": "2.9",
+      "v2026": "4.3"
+    },
+    {
+      "pers": "int",
+      "nombre": "OEE línea de envasado",
+      "v2024": "71",
+      "v2026": "58"
+    },
+    {
+      "pers": "int",
+      "nombre": "Rupturas de cadena de frío (menos es mejor)",
+      "v2024": "12",
+      "v2026": "41"
+    },
+    {
+      "pers": "apr",
+      "nombre": "Operarios con BPM vigente",
+      "v2024": "81",
+      "v2026": "38"
+    },
+    {
+      "pers": "apr",
+      "nombre": "Capacitaciones ejecutadas / programadas",
+      "v2024": "85",
+      "v2026": "45.8333"
+    },
+    {
+      "pers": "apr",
+      "nombre": "Rotación de personal (menos es mejor)",
+      "v2024": "14.7727",
+      "v2026": "28.866"
+    }
+  ],
+  "indicadoresGestion": [
+    {
+      "pers": "fin",
+      "nombre": "Margen neto",
+      "proposito": "Medir cuánta utilidad deja cada peso de ingresos operacionales después de costos, gastos, intereses, impuestos y reservas.",
+      "objest": "Recuperar el margen neto de utilidad",
+      "meta": "Margen neto ≥ 4 % en 2027",
+      "formula": "Utilidad neta / Ingresos operacionales",
+      "frecuencia": "Mensual (cierre contable) y anual",
+      "fuente": "Estado de resultados – contabilidad (hoja InfoFinancieraI)",
+      "responsable": "Diana Barrios, jefe administrativa y financiera",
+      "quehace": "Muestra el resultado final del negocio: en 2026 fue 1,2 % ($95,0 M sobre $7.957 M de ingresos) frente a 5,3 % en 2024.",
+      "obs": "Más es mejor. Cumplimiento = actual / ideal, con tope de 100 %. Con 4 % y los ingresos de 2026, el ROE sería ≈ 11 %, por lo que cubre también la meta de la junta (ROE ≥ 10 %)."
+    },
+    {
+      "pers": "fin",
+      "nombre": "Costo por unidad vendida (menos es mejor)",
+      "proposito": "Controlar cuánto cuesta producir y entregar cada unidad vendida.",
+      "objest": "Reducir el costo por unidad",
+      "meta": "Costo por unidad ≤ $1.750 en 2027",
+      "formula": "Costo de ventas / Unidades vendidas",
+      "frecuencia": "Mensual",
+      "fuente": "Estado de resultados y reporte de producción",
+      "responsable": "Diana Barrios, con Ing. Hernán Castro (producción)",
+      "quehace": "Detecta la presión de costos: pasó de $1.601 (2024) a $1.854 (2026), +16 %, por merma, paradas no programadas y mantenimiento correctivo.",
+      "obs": "Menos es mejor: cumplimiento = ideal / actual, con tope de 100 %. Volver a $1.750 equivale a ≈ $333 M de ahorro anual con las 3,21 M de unidades de 2026."
+    },
+    {
+      "pers": "fin",
+      "nombre": "Devoluciones sobre ventas brutas (menos es mejor)",
+      "proposito": "Medir cuánto de lo vendido regresa por vencimiento, empaque dañado, calidad o error de pedido.",
+      "objest": "Reducir devoluciones, rebajas y descuentos",
+      "meta": "Devoluciones < 4 % de las ventas brutas en 2027",
+      "formula": "Devoluciones y descuentos / Ventas brutas",
+      "frecuencia": "Mensual",
+      "fuente": "Contabilidad y registro de devoluciones de logística",
+      "responsable": "Diana Barrios, con Liliana Orozco (comercial)",
+      "quehace": "Revela el ingreso que se pierde: 7,9 % en 2026 ($682,6 M) frente a 4,2 % en 2024; el 61 % se debe a vencimiento.",
+      "obs": "Menos es mejor: cumplimiento = ideal / actual, con tope de 100 %. Bajar a 4 % recuperaría ≈ $337 M de ingresos al año."
+    },
+    {
+      "pers": "cli",
+      "nombre": "Retención de clientes",
+      "proposito": "Medir qué proporción de los clientes activos al inicio del año sigue activa al cierre.",
+      "objest": "Fidelizar y retener a los clientes",
+      "meta": "Retener al menos el 90 % de los clientes en 2027",
+      "formula": "Clientes retenidos / Clientes al inicio del año",
+      "frecuencia": "Trimestral y anual",
+      "fuente": "Base de clientes del área comercial",
+      "responsable": "Liliana Orozco, jefe comercial",
+      "quehace": "En 2026 se perdieron 433 de 2.060 clientes: retención de 79,0 % frente a 91,0 % en 2024.",
+      "obs": "Más es mejor. Rangos exigentes (regular 85–95 %) porque es una tasa cercana al 100 %. Sin CRM no hay seguimiento al tendero: se propone implantarlo."
+    },
+    {
+      "pers": "cli",
+      "nombre": "Pedidos entregados completos y a tiempo (OTIF)",
+      "proposito": "Medir la confiabilidad del servicio de entrega a tiendas, supermercados e instituciones.",
+      "objest": "Cumplir con el servicio prometido",
+      "meta": "95 % de pedidos completos y a tiempo en 2027",
+      "formula": "Pedidos completos y a tiempo / Pedidos despachados",
+      "frecuencia": "Semanal, consolidado mensual",
+      "fuente": "Registro de despachos de logística",
+      "responsable": "Jaime Polo, coordinador de logística",
+      "quehace": "En 2026 fue 81,0 % (35.478 de 43.800) frente a 92,0 % en 2024; entregas tarde y pedidos incompletos son el 45 % de las PQR.",
+      "obs": "Más es mejor; rangos exigentes. Causa raíz: los camiones salen tarde porque producción termina tarde, y 3 de 9 tienen el frío en mal estado."
+    },
+    {
+      "pers": "cli",
+      "nombre": "Participación de la línea premium en ventas brutas",
+      "proposito": "Medir el avance hacia productos de mayor margen (línea «Ribera Natural»).",
+      "objest": "Ampliar la mezcla hacia la línea premium",
+      "meta": "Línea premium = 15 % de las ventas brutas en 2027",
+      "formula": "Ventas línea premium / Ventas brutas",
+      "frecuencia": "Mensual",
+      "fuente": "Facturación por línea (software contable)",
+      "responsable": "Liliana Orozco, jefe comercial (patrocina la gerente general)",
+      "quehace": "Pasó de 4 % (2024) a 9 % (2026); su margen de contribución es 46 % frente a 14 % de la leche pasteurizada.",
+      "obs": "Más es mejor. Pasar de 9 % a 15 % con 6 puntos que salen de leche pasteurizada suma ≈ 1,9 puntos de margen de contribución (≈ $166 M). Requiere pagar comisión por margen y no solo por volumen."
+    },
+    {
+      "pers": "int",
+      "nombre": "Merma de leche en proceso (menos es mejor)",
+      "proposito": "Medir la leche que se pierde entre derrames, reprocesos y producto fuera de especificación.",
+      "objest": "Reducir las pérdidas de leche en proceso",
+      "meta": "Merma ≤ 2,5 % de la leche recibida en 2027",
+      "formula": "Litros perdidos / Litros recibidos",
+      "frecuencia": "Diaria, consolidado mensual",
+      "fuente": "Registros de recepción y de producción",
+      "responsable": "Ing. Hernán Castro, jefe de producción",
+      "quehace": "En 2026 se perdieron 100.620 de 2.340.000 litros (4,3 %) frente a 2,9 % en 2024.",
+      "obs": "Menos es mejor: cumplimiento = ideal / actual. Llegar a 2,5 % recupera ≈ 42.000 litros al año. El bono de producción debe pasar de litros procesados a merma y calidad."
+    },
+    {
+      "pers": "int",
+      "nombre": "OEE de la línea de envasado",
+      "proposito": "Medir la eficiencia global de la línea: disponibilidad × rendimiento × calidad.",
+      "objest": "Aumentar la eficiencia de la línea de envasado",
+      "meta": "OEE ≥ 75 % en 2027",
+      "formula": "Disponibilidad × Rendimiento × Calidad",
+      "frecuencia": "Semanal, consolidado mensual",
+      "fuente": "Reporte de producción y de paradas de planta",
+      "responsable": "Ing. Hernán Castro, jefe de producción",
+      "quehace": "En 2026 fue 77 % × 85 % × 89 % = 58 % (71 % en 2024), con 436 horas de paradas no programadas.",
+      "obs": "Más es mejor. Solo se ejecutaron 110 de 180 órdenes de mantenimiento preventivo (61 %): subir a 95 % es la palanca principal para llegar al 75 %."
+    },
+    {
+      "pers": "int",
+      "nombre": "Rupturas de cadena de frío en ruta (menos es mejor)",
+      "proposito": "Contar los eventos en que el producto pierde la temperatura durante el reparto.",
+      "objest": "Garantizar la cadena de frío hasta el cliente",
+      "meta": "≤ 10 rupturas de cadena de frío al año en 2027",
+      "formula": "N.º de rupturas de cadena de frío al año",
+      "frecuencia": "Mensual, con alerta por evento",
+      "fuente": "Sensores de temperatura, GPS y bitácora de rutas",
+      "responsable": "Jaime Polo, coordinador de logística",
+      "quehace": "Hubo 41 rupturas en 2026 (12 en 2024). El producto que se calienta en ruta es el que luego se devuelve (61 % de devoluciones por vencimiento).",
+      "obs": "Menos es mejor: cumplimiento = ideal / actual. Solo 4 de 9 camiones tienen GPS con sensor y 3 tienen el equipo de frío en mal estado."
+    },
+    {
+      "pers": "apr",
+      "nombre": "Operarios con curso de BPM vigente",
+      "proposito": "Asegurar que quien manipula la leche conozca y aplique las Buenas Prácticas de Manufactura.",
+      "objest": "Formar y certificar al personal operativo",
+      "meta": "100 % de los operarios con BPM vigente en 2027",
+      "formula": "Operarios con BPM vigente / Total operarios",
+      "frecuencia": "Trimestral",
+      "fuente": "Registro de capacitación de talento humano y calidad",
+      "responsable": "Ing. Paola Charris, jefe de calidad",
+      "quehace": "Cayó de 81 % (2024) a 38 % (2026), mientras el rechazo de lotes subió a 3,1 %.",
+      "obs": "Más es mejor. Hay 46 operarios; la inducción completa y el BPM deben cumplirse antes de entrar a línea. También lo exigen las compras institucionales."
+    },
+    {
+      "pers": "apr",
+      "nombre": "Preventistas que toman pedidos en la app móvil",
+      "proposito": "Medir la adopción de tecnología en la toma de pedidos del canal tienda a tienda.",
+      "objest": "Digitalizar la toma de pedidos y la información comercial",
+      "meta": "100 % de preventistas en aplicación móvil en 2027",
+      "formula": "Preventistas en app / Total preventistas",
+      "frecuencia": "Mensual",
+      "fuente": "Reporte de la aplicación y del área comercial",
+      "responsable": "María Fernanda Mendoza, gerente general",
+      "quehace": "Hoy 0 de 9 preventistas: toman pedidos en papel y los digitan al final del día; la app reduce errores de facturación (3,6 %) y pedidos incompletos.",
+      "obs": "Más es mejor. Es la base del futuro CRM y de la venta por WhatsApp. Presupuesto de inversión incluido en el plan de acción."
+    },
+    {
+      "pers": "apr",
+      "nombre": "Rotación de personal (menos es mejor)",
+      "proposito": "Medir cuánto talento se pierde en el año.",
+      "objest": "Retener y motivar al talento humano",
+      "meta": "Rotación de personal ≤ 15 % en 2027",
+      "formula": "Retiros del año / Trabajadores promedio",
+      "frecuencia": "Mensual, acumulado anual",
+      "fuente": "Nómina y registros de talento humano",
+      "responsable": "Kelly De la Hoz, coordinadora de talento humano",
+      "quehace": "28 retiros sobre 97 trabajadores (28,9 %) frente a 14,8 % en 2024; clima laboral favorable de 64 %.",
+      "obs": "Menos es mejor: cumplimiento = ideal / actual. Causas: salario, turnos nocturnos y dominicales, falta de plan de carrera y trato de algunos supervisores. La empresa no despide para reducir costos."
+    }
+  ]
+};
+
+function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
 let data = {
   org: { name: '', year: '2025' },
   mision: '',
@@ -711,17 +1232,20 @@ function pageLabel(p) { return p; }
 // SAVE / LOAD
 // ────────────────────────────────────────────
 let saveTimer = null;
+function persist() {
+  try { localStorage.setItem('bsc_data', JSON.stringify(data)); localStorage.setItem('bsc_data_v', DATA_VERSION); } catch(e) {}
+}
 function save() {
   collectData();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    localStorage.setItem('bsc_data', JSON.stringify(data));
+    persist();
     setStatus('Guardado automáticamente ✓', true);
   }, 800);
 }
 function manualSave() {
   collectData();
-  localStorage.setItem('bsc_data', JSON.stringify(data));
+  persist();
   setStatus('Guardado ✓', true);
 }
 function setStatus(msg, ok) {
@@ -756,11 +1280,39 @@ function collectData() {
 function v(id) { const el = document.getElementById(id); return el ? el.value : ''; }
 function num(id) { const el = document.getElementById(id); return el ? (parseFloat(el.value)||0) : 0; }
 
-function loadData() {
-  const raw = localStorage.getItem('bsc_data');
-  if (!raw) return;
-  try { data = JSON.parse(raw); } catch(e) { return; }
-  // populate static fields
+function emptyData() {
+  return {
+    org: { name: '', year: '' }, mision: '', vision: '', metas: [], politicas: [], objetivos: [],
+    cuadro: { fin_peso: 35, cli_peso: 30, int_peso: 20, apr_peso: 15 },
+    perspectivas: { fin: { objGral: '', inds: [] }, cli: { objGral: '', inds: [] }, int: { objGral: '', inds: [] }, apr: { objGral: '', inds: [] } },
+    tendencias: [], indicadoresGestion: []
+  };
+}
+function normalize(d) {
+  const b = emptyData();
+  const o = Object.assign(b, d || {});
+  o.cuadro = Object.assign(emptyData().cuadro, (d && d.cuadro) || {});
+  o.perspectivas = {};
+  ['fin','cli','int','apr'].forEach(p => {
+    o.perspectivas[p] = Object.assign({ objGral: '', inds: [] }, (d && d.perspectivas && d.perspectivas[p]) || {});
+  });
+  // acepta textos simples en metas / políticas / objetivos
+  o.metas = (o.metas || []).map(m => typeof m === 'string' ? { desc: m } : m);
+  o.politicas = (o.politicas || []).map(m => typeof m === 'string' ? { desc: m } : m);
+  o.objetivos = (o.objetivos || []).map(m => typeof m === 'string' ? { est: m } : m);
+  return o;
+}
+function clearContainers() {
+  ['metas-container','politicas-container','objetivos-container',
+   'fin-inds','cli-inds','int-inds','apr-inds',
+   'tend-fin-grid','tend-cli-grid','tend-int-grid','tend-apr-grid',
+   'ig-container'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  metaIdx = 0; polIdx = 0; objIdx = 0;
+  indIdx = { fin: 0, cli: 0, int: 0, apr: 0 };
+  tendIdx = 0; igIdx = 0;
+}
+function renderData(d) {
+  data = normalize(d);
   setVal('org-name', data.org?.name);
   setVal('org-year', data.org?.year);
   setVal('mision-text', data.mision);
@@ -773,7 +1325,6 @@ function loadData() {
   setVal('cli-obj-gral', data.perspectivas?.cli?.objGral);
   setVal('int-obj-gral', data.perspectivas?.int?.objGral);
   setVal('apr-obj-gral', data.perspectivas?.apr?.objGral);
-  // metas
   (data.metas||[]).forEach(m => addMeta(m));
   (data.politicas||[]).forEach(p => addPolitica(p));
   (data.objetivos||[]).forEach(o => addObjetivo(o));
@@ -782,7 +1333,26 @@ function loadData() {
   });
   (data.tendencias||[]).forEach(t => addTendencia(t));
   (data.indicadoresGestion||[]).forEach(ig => addIG(ig));
+  calcCuadro();
   updateCuadro();
+}
+function loadData() {
+  // Si el navegador tiene datos guardados de esta misma versión, se usan; si no, se cargan los datos por defecto.
+  let stored = null;
+  try {
+    if (localStorage.getItem('bsc_data_v') === DATA_VERSION) {
+      const raw = localStorage.getItem('bsc_data');
+      if (raw) stored = JSON.parse(raw);
+    }
+  } catch(e) { stored = null; }
+  renderData(stored || JSON.parse(JSON.stringify(DEFAULT_DATA)));
+}
+function resetToDefault() {
+  if (!confirm('Se reemplazará lo que hay en pantalla por los datos de Lácteos Ribera. ¿Continuar?')) return;
+  clearContainers();
+  renderData(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+  collectData(); persist();
+  setStatus('Datos de Lácteos Ribera cargados ✓', true);
 }
 function setVal(id, val) { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; }
 
@@ -802,13 +1372,13 @@ function addMeta(d) {
       <button class="btn btn-danger" onclick="removeEl('meta-${i}');save()">✕ Eliminar</button>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Descripción de la Meta</label><textarea id="meta-desc-${i}" rows="2" oninput="save()">${d?.desc||''}</textarea></div>
-      <div class="field"><label>Indicador de Medición</label><input type="text" id="meta-ind-${i}" value="${d?.ind||''}" oninput="save()"></div>
+      <div class="field"><label>Descripción de la Meta</label><textarea id="meta-desc-${i}" rows="2" oninput="save()">${esc(d?.desc)}</textarea></div>
+      <div class="field"><label>Indicador de Medición</label><input type="text" id="meta-ind-${i}" value="${esc(d?.ind)}" oninput="save()"></div>
     </div>
     <div class="grid-3">
-      <div class="field"><label>Valor Meta</label><input type="number" id="meta-val-${i}" value="${d?.val||''}" oninput="save()"></div>
-      <div class="field"><label>Plazo</label><input type="text" id="meta-plazo-${i}" value="${d?.plazo||''}" placeholder="Ej: Q4 2025" oninput="save()"></div>
-      <div class="field"><label>Responsable</label><input type="text" id="meta-resp-${i}" value="${d?.resp||''}" oninput="save()"></div>
+      <div class="field"><label>Valor Meta</label><input type="number" id="meta-val-${i}" value="${esc(d?.val)}" oninput="save()"></div>
+      <div class="field"><label>Plazo</label><input type="text" id="meta-plazo-${i}" value="${esc(d?.plazo)}" placeholder="Ej: Q4 2025" oninput="save()"></div>
+      <div class="field"><label>Responsable</label><input type="text" id="meta-resp-${i}" value="${esc(d?.resp)}" oninput="save()"></div>
     </div>`;
   c.appendChild(div);
 }
@@ -843,12 +1413,12 @@ function addPolitica(d) {
       <button class="btn btn-danger" onclick="removeEl('pol-${i}');save()">✕ Eliminar</button>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Descripción de la Política</label><textarea id="pol-desc-${i}" rows="3" oninput="save()">${d?.desc||''}</textarea></div>
-      <div class="field"><label>Área / Perspectiva</label><input type="text" id="pol-ind-${i}" value="${d?.ind||''}" oninput="save()"></div>
+      <div class="field"><label>Descripción de la Política</label><textarea id="pol-desc-${i}" rows="3" oninput="save()">${esc(d?.desc)}</textarea></div>
+      <div class="field"><label>Área / Perspectiva</label><input type="text" id="pol-ind-${i}" value="${esc(d?.ind)}" oninput="save()"></div>
     </div>
     <div class="grid-3">
-      <div class="field"><label>Vigencia</label><input type="text" id="pol-val-${i}" value="${d?.val||''}" oninput="save()"></div>
-      <div class="field"><label>Responsable</label><input type="text" id="pol-plazo-${i}" value="${d?.plazo||''}" oninput="save()"></div>
+      <div class="field"><label>Vigencia</label><input type="text" id="pol-val-${i}" value="${esc(d?.val)}" oninput="save()"></div>
+      <div class="field"><label>Responsable</label><input type="text" id="pol-plazo-${i}" value="${esc(d?.plazo)}" oninput="save()"></div>
       <div class="field"><label>Estado</label><select id="pol-resp-${i}" oninput="save()"><option value="Activa">Activa</option><option value="Revisión">En Revisión</option><option value="Inactiva">Inactiva</option></select></div>
     </div>`;
   c.appendChild(div);
@@ -873,22 +1443,23 @@ function addObjetivo(d) {
     <div class="grid-2">
       <div class="field"><label>Perspectiva</label>
         <select id="obj-pers-${i}" onchange="save()">
+          <option value="">General</option>
           <option value="fin">Financiera</option>
           <option value="cli">Cliente</option>
           <option value="int">Interna</option>
           <option value="apr">Aprendizaje</option>
         </select>
       </div>
-      <div class="field"><label>Objetivo General</label><input type="text" id="obj-gral-${i}" value="${d?.gral||''}" oninput="save()"></div>
+      <div class="field"><label>Objetivo General</label><input type="text" id="obj-gral-${i}" value="${esc(d?.gral)}" oninput="save()"></div>
     </div>
-    <div class="field"><label>Objetivo Estratégico</label><textarea id="obj-est-${i}" rows="3" oninput="save()">${d?.est||''}</textarea></div>
+    <div class="field"><label>Objetivo Estratégico</label><textarea id="obj-est-${i}" rows="3" oninput="save()">${esc(d?.est)}</textarea></div>
     <div class="grid-3">
-      <div class="field"><label>Meta</label><input type="text" id="obj-meta-${i}" value="${d?.meta||''}" oninput="save()"></div>
-      <div class="field"><label>Indicador</label><input type="text" id="obj-ind-${i}" value="${d?.ind||''}" oninput="save()"></div>
-      <div class="field"><label>Responsable</label><input type="text" id="obj-resp-${i}" value="${d?.resp||''}" oninput="save()"></div>
+      <div class="field"><label>Meta</label><input type="text" id="obj-meta-${i}" value="${esc(d?.meta)}" oninput="save()"></div>
+      <div class="field"><label>Indicador</label><input type="text" id="obj-ind-${i}" value="${esc(d?.ind)}" oninput="save()"></div>
+      <div class="field"><label>Responsable</label><input type="text" id="obj-resp-${i}" value="${esc(d?.resp)}" oninput="save()"></div>
     </div>`;
   c.appendChild(div);
-  if (d?.pers) setVal(`obj-pers-${i}`, d.pers);
+  if (d && d.pers !== undefined) setVal(`obj-pers-${i}`, d.pers);
 }
 function collectObjItems() {
   const items = [];
@@ -921,22 +1492,22 @@ function addIndicador(p, d) {
       <button class="btn btn-danger btn-sm" onclick="removeEl('ind-${p}-${i}');calcPerspectiva('${p}');save()">✕</button>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Objetivo Estratégico</label><input type="text" id="ind-${p}-obj-${i}" value="${d?.obj||''}" oninput="save()"></div>
-      <div class="field"><label>Meta</label><input type="text" id="ind-${p}-meta-${i}" value="${d?.meta||''}" oninput="save()"></div>
+      <div class="field"><label>Objetivo Estratégico</label><input type="text" id="ind-${p}-obj-${i}" value="${esc(d?.obj)}" oninput="save()"></div>
+      <div class="field"><label>Meta</label><input type="text" id="ind-${p}-meta-${i}" value="${esc(d?.meta)}" oninput="save()"></div>
     </div>
-    <div class="field"><label>Indicador</label><input type="text" id="ind-${p}-nombre-${i}" value="${d?.nombre||''}" oninput="save()"></div>
+    <div class="field"><label>Indicador</label><input type="text" id="ind-${p}-nombre-${i}" value="${esc(d?.nombre)}" oninput="save()"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr 120px 130px 80px;gap:12px;align-items:end;margin-top:4px;">
       <div class="field">
         <label>Valor Ideal</label>
-        <input type="number" id="ind-${p}-ideal-${i}" value="${d?.ideal||''}" step="any" oninput="calcIndicador('${p}','${i}');save()">
+        <input type="number" id="ind-${p}-ideal-${i}" value="${esc(d?.ideal)}" step="any" oninput="calcIndicador('${p}','${i}');save()">
       </div>
       <div class="field">
         <label>Valor Actual</label>
-        <input type="number" id="ind-${p}-actual-${i}" value="${d?.actual||''}" step="any" oninput="calcIndicador('${p}','${i}');save()">
+        <input type="number" id="ind-${p}-actual-${i}" value="${esc(d?.actual)}" step="any" oninput="calcIndicador('${p}','${i}');save()">
       </div>
       <div class="field">
         <label>Peso Específico (%)</label>
-        <input type="number" id="ind-${p}-peso-${i}" value="${d?.peso||''}" min="0" max="100" oninput="calcPerspectiva('${p}');save()">
+        <input type="number" id="ind-${p}-peso-${i}" value="${esc(d?.peso)}" min="0" max="100" oninput="calcPerspectiva('${p}');save()">
       </div>
       <div class="field">
         <label>% Cumplimiento</label>
@@ -958,20 +1529,36 @@ function addIndicador(p, d) {
     <div class="grid-3" style="margin-top:8px;">
       <div class="field"><label>Rango Bueno (≥)</label><input type="number" id="ind-${p}-rbue-${i}" value="${d?.rbue??80}" step="any" oninput="calcIndicador('${p}','${i}');save()"></div>
       <div class="field"><label>Rango Regular (≥)</label><input type="number" id="ind-${p}-rreg-${i}" value="${d?.rreg??60}" step="any" oninput="calcIndicador('${p}','${i}');save()"></div>
-      <div class="field"><label>Resultado / Observación</label><input type="text" id="ind-${p}-res-${i}" value="${d?.res||''}" oninput="save()"></div>
-    </div>`;
+      <div class="field"><label>Resultado / Observación</label><input type="text" id="ind-${p}-res-${i}" value="${esc(d?.res)}" oninput="save()"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:12px;cursor:pointer;">
+      <input type="checkbox" id="ind-${p}-menos-${i}" ${d?.menos ? 'checked' : ''} style="width:auto;margin:0;" onchange="calcIndicador('${p}','${i}');save()">
+      Menos es mejor (cumplimiento = valor ideal / valor actual)
+    </label>`;
   c.appendChild(div);
   if (d) { calcIndicador(p, i); }
 }
 
-function calcIndicador(p, i) {
-  const ideal = parseFloat(document.getElementById(`ind-${p}-ideal-${i}`)?.value) || 0;
-  const actual = parseFloat(document.getElementById(`ind-${p}-actual-${i}`)?.value) || 0;
+function leerInd(p, i) {
+  const rawA = document.getElementById(`ind-${p}-actual-${i}`)?.value ?? '';
+  const ideal = parseFloat(document.getElementById(`ind-${p}-ideal-${i}`)?.value);
+  const actual = parseFloat(rawA);
   const peso = parseFloat(document.getElementById(`ind-${p}-peso-${i}`)?.value) || 0;
-  const rbue = parseFloat(document.getElementById(`ind-${p}-rbue-${i}`)?.value) ?? 80;
-  const rreg = parseFloat(document.getElementById(`ind-${p}-rreg-${i}`)?.value) ?? 60;
-  let cumpl = ideal !== 0 ? (actual / ideal) : 0;
-  let cumplPct = Math.round(cumpl * 100);
+  const menos = !!document.getElementById(`ind-${p}-menos-${i}`)?.checked;
+  let cumpl = 0;
+  if (!isNaN(ideal) && !isNaN(actual)) {
+    if (menos) cumpl = actual > 0 ? ideal / actual : (ideal >= 0 ? 1 : 0);   // menos es mejor: ideal / actual
+    else cumpl = ideal !== 0 ? actual / ideal : 0;                            // más es mejor: actual / ideal
+  }
+  cumpl = Math.min(Math.max(cumpl, 0), 1);                                    // tope de 100 %
+  return { cumpl, peso };
+}
+
+function calcIndicador(p, i) {
+  const { cumpl, peso } = leerInd(p, i);
+  let rbue = parseFloat(document.getElementById(`ind-${p}-rbue-${i}`)?.value); if (isNaN(rbue)) rbue = 80;
+  let rreg = parseFloat(document.getElementById(`ind-${p}-rreg-${i}`)?.value); if (isNaN(rreg)) rreg = 60;
+  const cumplPct = Math.round(cumpl * 100);
   const fh = (cumpl * peso / 100);
   setHTML(`ind-${p}-cumpl-${i}`, cumplPct + '%');
   setHTML(`ind-${p}-fh-${i}`, (fh * 100).toFixed(1) + '%');
@@ -993,10 +1580,7 @@ function calcPerspectiva(p) {
   let totalFH = 0;
   document.querySelectorAll(`[id^="ind-${p}-ideal-"]`).forEach(el => {
     const i = el.id.split('-').pop();
-    const ideal = parseFloat(el.value) || 0;
-    const actual = parseFloat(document.getElementById(`ind-${p}-actual-${i}`)?.value) || 0;
-    const peso = parseFloat(document.getElementById(`ind-${p}-peso-${i}`)?.value) || 0;
-    const cumpl = ideal !== 0 ? (actual / ideal) : 0;
+    const { cumpl, peso } = leerInd(p, i);
     totalFH += cumpl * (peso / 100);
   });
   // update cuadro
@@ -1092,7 +1676,6 @@ function addTendencia(d) {
   const div = document.createElement('div');
   div.className = 'tend-card';
   div.id = `tend-${i}`;
-  const ratio = d?.meta && d?.actual ? (parseFloat(d.actual)/parseFloat(d.meta)).toFixed(2) : '–';
   div.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <select id="tend-pers-${i}" onchange="moveTendencia('${i}');save()" style="width:auto;font-size:11px;padding:4px 8px">
@@ -1103,24 +1686,32 @@ function addTendencia(d) {
       </select>
       <button class="btn btn-danger btn-sm" onclick="removeEl('tend-${i}');save()">✕</button>
     </div>
-    <div class="field"><label>Nombre del Indicador</label><input type="text" id="tend-nombre-${i}" value="${d?.nombre||''}" oninput="calcTend('${i}');save()"></div>
+    <div class="field"><label>Nombre del Indicador</label><input type="text" id="tend-nombre-${i}" value="${esc(d?.nombre)}" oninput="calcTend('${i}');save()"></div>
     <div class="grid-2" style="margin-top:8px">
-      <div class="field"><label>Valor Meta (Mes)</label><input type="number" id="tend-meta-${i}" value="${d?.meta||''}" step="any" oninput="calcTend('${i}');save()"></div>
-      <div class="field"><label>Valor Actual</label><input type="number" id="tend-actual-${i}" value="${d?.actual||''}" step="any" oninput="calcTend('${i}');save()"></div>
+      <div class="field"><label>Valor 2024</label><input type="number" id="tend-v2024-${i}" value="${esc(d?.v2024)}" step="any" oninput="calcTend('${i}');save()"></div>
+      <div class="field"><label>Valor 2026</label><input type="number" id="tend-v2026-${i}" value="${esc(d?.v2026)}" step="any" oninput="calcTend('${i}');save()"></div>
     </div>
     <div class="tend-vals" style="margin-top:8px">
       <div class="tend-val">
-        <div class="tend-val-label">Ratio</div>
-        <div class="tend-ratio" id="tend-ratio-${i}">${ratio}</div>
+        <div class="tend-val-label">Variación 2024 → 2026</div>
+        <div class="tend-ratio" id="tend-ratio-${i}">–</div>
       </div>
     </div>`;
   grid.appendChild(div);
+  calcTend(i);
 }
 function calcTend(i) {
-  const meta = parseFloat(document.getElementById(`tend-meta-${i}`)?.value)||0;
-  const actual = parseFloat(document.getElementById(`tend-actual-${i}`)?.value)||0;
+  const v24 = parseFloat(document.getElementById(`tend-v2024-${i}`)?.value);
+  const v26 = parseFloat(document.getElementById(`tend-v2026-${i}`)?.value);
+  const nombre = (document.getElementById(`tend-nombre-${i}`)?.value || '').toLowerCase();
+  const menos = nombre.includes('menos es mejor');
   const el = document.getElementById(`tend-ratio-${i}`);
-  if (el) el.textContent = meta ? (actual/meta).toFixed(2) : '–';
+  if (!el) return;
+  if (isNaN(v24) || isNaN(v26) || v24 === 0) { el.textContent = '–'; el.style.color = ''; return; }
+  const varPct = (v26 / v24 - 1) * 100;
+  el.textContent = (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%';
+  const mejora = menos ? varPct < 0 : varPct > 0;
+  el.style.color = Math.abs(varPct) < 0.05 ? '' : (mejora ? 'var(--good)' : 'var(--bad)');
 }
 function moveTendencia(i) {
   const p = document.getElementById(`tend-pers-${i}`)?.value;
@@ -1134,7 +1725,7 @@ function collectTendencias() {
     const i = el.id.split('-').pop();
     items.push({
       pers: v(`tend-pers-${i}`), nombre: el.value,
-      meta: v(`tend-meta-${i}`), actual: v(`tend-actual-${i}`)
+      v2024: v(`tend-v2024-${i}`), v2026: v(`tend-v2026-${i}`)
     });
   });
   return items;
@@ -1182,8 +1773,8 @@ function addIG(d) {
   c.appendChild(div);
 }
 function igField(id, label, val, area) {
-  if (area) return `<div class="ig-field"><label>${label}</label><textarea id="${id}" rows="2" oninput="save()">${val||''}</textarea></div>`;
-  return `<div class="ig-field"><label>${label}</label><input type="text" id="${id}" value="${val||''}" oninput="save()"></div>`;
+  if (area) return `<div class="ig-field"><label>${label}</label><textarea id="${id}" rows="2" oninput="save()">${esc(val)}</textarea></div>`;
+  return `<div class="ig-field"><label>${label}</label><input type="text" id="${id}" value="${esc(val)}" oninput="save()"></div>`;
 }
 function collectIGs() {
   const items = [];
@@ -1209,7 +1800,8 @@ function collectInds(p) {
       nombre: v(`ind-${p}-nombre-${i}`), ideal: v(`ind-${p}-ideal-${i}`),
       actual: v(`ind-${p}-actual-${i}`), peso: v(`ind-${p}-peso-${i}`),
       rbue: v(`ind-${p}-rbue-${i}`), rreg: v(`ind-${p}-rreg-${i}`),
-      res: v(`ind-${p}-res-${i}`)
+      res: v(`ind-${p}-res-${i}`),
+      menos: !!document.getElementById(`ind-${p}-menos-${i}`)?.checked
     });
   });
   return items;
@@ -1235,18 +1827,14 @@ function importData(e) {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      data = JSON.parse(ev.target.result);
-      // clear containers
-      ['metas-container','politicas-container','objetivos-container',
-       'fin-inds','cli-inds','int-inds','apr-inds',
-       'tend-fin-grid','tend-cli-grid','tend-int-grid','tend-apr-grid',
-       'ig-container'].forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML=''; });
-      metaIdx = 0; polIdx = 0; objIdx = 0;
-      indIdx = { fin:0, cli:0, int:0, apr:0 };
-      tendIdx = 0; igIdx = 0;
-      loadData();
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('formato');
+      clearContainers();
+      renderData(parsed);
+      collectData(); persist();
       setStatus('Datos importados correctamente ✓', true);
     } catch(err) { alert('Error al importar: archivo JSON inválido'); }
+    e.target.value = '';
   };
   reader.readAsText(file);
 }
